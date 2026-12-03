@@ -1,0 +1,14 @@
+{
+  "name": "cloudtranscode",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": { "test": "node --test test/*.test.js", "dev": "npx vercel dev" },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/s3-presigned-post": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0",
+    "@vercel/oidc-aws-credentials-provider": "latest"
+  }
+}

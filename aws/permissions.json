@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowDirectWebUpload",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::video-input-bucket-team-2026/web/*"
+    },
+    {
+      "Sid": "CheckWebJobOutput",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::video-output-bucket-team-2026",
+      "Condition": { "StringLike": { "s3:prefix": "processed/web/*" } }
+    },
+    {
+      "Sid": "ReadConvertedWebVideos",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::video-output-bucket-team-2026/processed/web/*"
+    }
+  ]
+}

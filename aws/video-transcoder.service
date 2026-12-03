@@ -1,0 +1,16 @@
+[Unit]
+Description=AWS Video Transcoding Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/video-transcoder
+ExecStart=/usr/bin/python3 -u /home/ubuntu/video-transcoder/video_worker.py
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

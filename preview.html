@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b101b">
+  <meta name="description" content="CloudTranscode — event-driven cloud video transcoding with AWS and FFmpeg.">
+  <title>CloudTranscode — Video workspace</title>
+  <style>
+:root{color-scheme:dark;--bg:#0b101b;--panel:#121a28;--panel2:#101724;--line:#28364a;--ink:#f4f7fc;--muted:#9baac0;--blue:#72b7ff;--blue2:#2563eb;--cyan:#76e1f4;--green:#6ee7b7;--amber:#ffcf82;--rose:#f6a5c9;--shadow:0 20px 55px #0003;--radius:20px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 55% 400px at 55% 1%,#142a45 0,transparent 100%),var(--bg);font-size:15px;line-height:1.5}button,input{font:inherit}button,a,input,label,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,label:focus-visible,summary:focus-visible{outline:3px solid #79bcff;outline-offset:3px}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.symbols{position:absolute;width:0;height:0;overflow:hidden}.shell{width:min(1120px,calc(100% - 48px));margin-inline:auto}.topbar{border-bottom:1px solid #2a3c52;background:#0b101be6;backdrop-filter:blur(12px)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:800;letter-spacing:-.65px;white-space:nowrap}.brand-accent{color:var(--blue)}.brand small{display:block;color:#8ea1b9;font-size:9px;letter-spacing:2.2px;font-weight:650;line-height:1.5}.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,#1d4ed8,#277bc2);box-shadow:0 4px 24px #3077ed44}.logo svg{width:26px;height:26px;stroke-width:2}.nav nav{display:flex;align-items:center;gap:30px;font-size:13px;color:var(--muted)}.nav a:hover{color:var(--ink)}.nav nav .active{color:var(--ink);position:relative}.nav nav .active:after{content:"";height:2px;background:var(--blue);position:absolute;left:0;right:0;bottom:-26px}.nav-tag{display:flex;align-items:center;gap:9px;font-size:12px;color:#bac8da;border:1px solid #35445a;background:#152232;padding:7px 12px;border-radius:99px;white-space:nowrap}.dot{width:7px;height:7px;background:#60a5fa;border-radius:50%;box-shadow:0 0 10px #60a5fa88}.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:46px 0 34px}.eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:#8ca0bd;font-size:10px;font-weight:750;letter-spacing:1.5px}.pill{background:#163456;border:1px solid #275582;color:#9ed1ff;padding:5px 9px;border-radius:5px;letter-spacing:1px}.hero h1{margin:20px 0 15px;font-size:clamp(39px,5.1vw,66px);line-height:1.06;letter-spacing:-3px;font-weight:780}.hero h1>span{color:#7bbfff}.hero p{max-width:540px;margin:0;color:#aab8cc;font-size:16px;line-height:1.7}.hero-spec{display:flex;align-items:center;gap:17px;padding:17px 23px;border:1px solid #365275;border-radius:18px;background:linear-gradient(135deg,#152d48,#101d30);min-width:236px;box-shadow:var(--shadow)}.orb{width:58px;height:58px;border-radius:15px;background:linear-gradient(145deg,#193f6a,#18314c);border:1px solid #37689b;display:grid;place-items:center;color:#a0d9fe}.orb svg{width:32px;height:32px}.hero-spec>div:last-child>span{font-size:10px;letter-spacing:1.7px;color:#a6bed8;font-weight:700}.hero-spec strong{display:block;font-size:37px;line-height:1.15;letter-spacing:-1.5px}.hero-spec strong span{color:var(--blue)}.hero-spec strong small{font-size:14px;color:#a6bed8;letter-spacing:0}.hero-spec p{font-size:11px;line-height:1.5;letter-spacing:.5px}.workspace{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:20px;scroll-margin-top:24px;align-items:start}.panel{background:linear-gradient(150deg,#141e2d 0,#121a28 54%,#101724 100%);border:1px solid var(--line);border-radius:var(--radius);padding:25px;box-shadow:var(--shadow);min-width:0}.panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.kicker{color:#88b6e9;font-size:10px;font-weight:750;letter-spacing:1.8px}.panel h2,.guide h2{font-size:23px;letter-spacing:-.65px;line-height:1.25;margin:4px 0 0;font-weight:740}.chip,.tiny-label{display:inline-flex;align-items:center;gap:5px;background:#172a3b;border:1px solid #2c495f;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:650;color:#a3d5eb;white-space:nowrap}.chip svg{width:14px;height:14px}.droparea{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;text-align:center;min-height:205px;padding:23px 16px;border:1.5px dashed #42668c;border-radius:15px;cursor:pointer;background:radial-gradient(ellipse at 50% 25%,#213b59 0,transparent 75%),#121e2e;transition:background .15s,border-color .15s,transform .15s}.droparea:hover,.droparea.dragover{background:#1c3654;border-color:#8bcdff}.droparea.dragover{transform:scale(1.008)}.droparea[aria-disabled="true"]{opacity:.5;cursor:not-allowed}.drop-icon{display:grid;place-items:center;background:#234567;border:1px solid #496e97;width:55px;height:55px;border-radius:16px;color:#a3d9ff;margin-bottom:4px}.drop-icon svg{width:29px;height:29px}.droparea strong{font-size:16px;letter-spacing:-.2px}.droparea span:not(.drop-icon){font-size:13px;color:#a6b4ca}.droparea b{color:var(--blue);font-weight:650}.droparea small{color:#839ab5;font-size:11px;margin-top:6px}.visually-hidden{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.selected{display:flex;gap:11px;align-items:center;margin-top:11px;padding:12px;border:1px solid #315278;background:#142b42;border-radius:12px}.file-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#94caff;background:#1b3553;flex-shrink:0}.file-details{flex:1;min-width:0}.file-details strong,.job-id>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.file-details small{color:var(--muted);display:block}.icon-button{color:#a8b9ce;background:transparent;border:0;border-radius:8px;padding:8px;line-height:0}.icon-button:hover{background:#26394d;color:#fff}.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0e1725;border:1px solid #293b50;border-radius:12px;margin:18px 0 17px;overflow:hidden}.settings>div{padding:12px 11px;display:flex;flex-direction:column;gap:4px}.settings>div+div{border-left:1px solid #293b50}.settings span{font-size:9px;letter-spacing:1.2px;color:#8da4c1;font-weight:700}.settings strong{font-size:12px;color:#e1e9f4}.access label{display:flex;align-items:center;gap:6px;font-weight:650;font-size:13px;margin-bottom:7px}.access label svg{width:15px;height:15px;color:#89b7ea}.input-wrap{display:flex;align-items:center;border:1px solid #3c4b63;background:#0d1623;border-radius:10px;padding-right:4px}.input-wrap input{background:transparent;border:0;flex:1;min-width:0}.input-wrap:focus-within{border-color:#77b3fc}.access small,.recover small{display:block;color:#879ab4;font-size:11px;margin:7px 0 0}.access input,.recover input{color:var(--ink);padding:11px 12px;font-size:13px;width:100%;outline:0}.access input:focus-visible{outline:none}.access input::placeholder,.recover input::placeholder{color:#788aa3}.primary{background:linear-gradient(105deg,#2365ed,#347be9);border:1px solid #5a98ff99;box-shadow:0 8px 20px #1858de2e;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:13px 16px;width:100%;margin-top:18px;transition:filter .15s}.primary:hover:not(:disabled){filter:brightness(1.15)}.primary .right{margin-left:auto;width:18px;height:18px}.fineprint{display:flex;gap:6px;align-items:center;justify-content:center;color:#8da1bb;font-size:11px;margin:13px 0 0;text-align:center}.fineprint svg{width:14px;height:14px;flex-shrink:0}.muted{font-size:13px;color:#a7b6cc;margin:0 0 16px;line-height:1.6}.flow{margin:20px 0}.flow-node{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #2d3c51;border-radius:13px;background:#111a29}.node-icon{flex-shrink:0;display:grid;place-items:center;width:42px;height:42px;border:1px solid currentColor;border-radius:11px}.green{color:var(--green);background:#142e2d;border-color:#2c5c50}.rose{color:var(--rose);background:#362332;border-color:#65405a}.amber{color:var(--amber);background:#392c1f;border-color:#715637}.flow-node>div{min-width:0;flex:1}.flow-node strong{display:block;font-size:14px;font-weight:700}.flow-node small{color:#a2afc4;font-size:11px;display:block}.step-label{font-size:10px;color:#8296b0;font-weight:650;letter-spacing:1px}.flow-line{height:17px;border-left:1px dashed #55718e;margin-left:32px}.region-card{display:flex;gap:12px;align-items:center;padding:13px;background:#172436;border:1px solid #32465f;border-radius:12px}.region-mark{display:grid;place-items:center;font-size:12px;letter-spacing:1px;font-weight:800;background:#213a56;color:#a6d1ff;width:37px;height:37px;border:1px solid #496a8e;border-radius:8px}.region-card strong{display:block;font-size:12px}.region-card small{color:#9bacbf;font-size:11px;display:block}.status-badge{font-size:11px;font-weight:700;border-radius:99px;padding:6px 11px;border:1px solid #40516b;color:#b9c8dd;background:#1b2637}.status-badge.working{background:#193553;color:#99ceff;border-color:#315b85}.status-badge.completed{color:#8cf2c4;background:#153a31;border-color:#2d6654}.status-badge.error{color:#ffb4a6;background:#3b2429;border-color:#70404b}.empty{display:flex;align-items:center;gap:13px;border:1px dashed #344962;padding:18px;border-radius:12px;min-height:100px}.empty strong{font-size:14px}.empty p{font-size:12px;color:var(--muted);margin:4px 0 0}.job-id{display:flex;align-items:center;gap:8px;justify-content:space-between}.job-id>span{font-weight:700;font-size:13px}.job-id button{flex-shrink:0}.job-panel code{display:block;overflow-wrap:anywhere;font-size:11px;margin:5px 0 15px;color:#94b8df}.progress-row{display:flex;justify-content:space-between;gap:10px;color:#c9d9ed;font-size:12px;font-weight:600;margin-bottom:7px}progress{width:100%;height:8px;border:0;border-radius:10px;overflow:hidden;background:#26384d;display:block}progress::-webkit-progress-bar{background:#26384d}progress::-webkit-progress-value{background:linear-gradient(90deg,#357ced,#70dcf1);border-radius:10px}progress::-moz-progress-bar{background:#57a7f7;border-radius:10px}.stages{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;list-style:none;padding:0;margin:11px 0 16px}.stages li{font-size:10px;color:#8da0bb;padding-top:6px;border-top:2px solid #334258}.stages li.active{color:#9acaff;border-color:#599afa}.stages li.done{color:#8ee7bf;border-color:#55b594}.stages li:last-child{text-align:right}.button-row{display:flex;flex-wrap:wrap;gap:8px}.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #3a4b63;color:#cfdbed;background:#182536;padding:8px 11px;border-radius:9px;font-size:12px;font-weight:650}.ghost:hover:not(:disabled){background:#233a52}.ghost svg{width:15px;height:15px}.ghost.small{padding:6px 9px;font-size:10px}.recover{border-top:1px solid #2b394d;margin-top:18px;padding-top:13px;color:#9ab7d6}.recover summary{cursor:pointer;font-size:12px;font-weight:600}.recover-fields{display:flex;gap:7px;margin-top:12px}.recover-fields input{min-width:0;border:1px solid #3a4b63;background:#0d1623;border-radius:8px}.preview-empty{min-height:173px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:repeating-linear-gradient(135deg,#101a28,#101a28 15px,#111d2b 15px,#111d2b 30px);border:1px dashed #3b4f66;border-radius:13px;text-align:center;padding:16px}.preview-empty svg{width:34px;height:34px;color:#7f9dbd}.preview-empty strong{font-size:14px;color:#d1dfef}.preview-empty span{font-size:12px;color:#90a3ba}video{width:100%;max-height:290px;border-radius:12px;background:#060a10;display:block;aspect-ratio:16/9}.output-info{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:11px;color:#a7b9cc;font-size:12px}.notice{padding:11px 13px;background:#402831;border:1px solid #7d4354;border-radius:10px;color:#ffd1ce;font-size:13px;overflow-wrap:anywhere;margin:16px 0 0}.notice.info{background:#162e49;border-color:#355c83;color:#badeff}.guide{margin-top:45px;padding:25px 0;border-top:1px solid #29394f;scroll-margin-top:20px}.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:19px}.guide article{border:1px solid #2b3c52;padding:18px;background:#111b29;border-radius:13px}.guide article>span{font-size:11px;color:#8dbef1;font-weight:750;letter-spacing:1px}.guide h3{font-size:15px;margin:5px 0}.guide p{color:#a6b3c7;margin:0;font-size:12px}.footer{display:flex;justify-content:space-between;gap:12px;color:#8296b0;font-size:11px;padding-block:17px 28px}.footer b{color:#6ea9e4} [hidden]{display:none!important}@media(max-width:770px){.shell{width:min(100% - 30px,560px)}.nav{height:64px}.nav nav{display:none}.hero{padding:28px 0 25px;align-items:flex-start;flex-direction:column;gap:20px}.hero h1{letter-spacing:-1.7px;margin:15px 0 10px}.hero p{font-size:14px}.hero-spec{padding:11px 14px;min-width:unset;width:100%;gap:12px}.hero-spec strong{font-size:25px}.orb{width:44px;height:44px}.orb svg{width:26px;height:26px}.workspace{grid-template-columns:1fr;gap:14px}.panel{padding:19px}.pipeline-panel{grid-row:4}.panel h2{font-size:20px}.guide{margin-top:28px}.guide-grid{grid-template-columns:1fr}.footer{flex-direction:column;gap:5px}.nav-tag{font-size:10px}.brand{font-size:16px}.brand small{font-size:8px}.logo{width:37px;height:37px}.guide h2{font-size:20px}}@media(max-width:390px){.shell{width:calc(100% - 20px)}.panel{padding:14px}.nav-tag{padding:6px 8px}.settings>div{padding:11px 7px}.settings strong{font-size:11px}.chip{font-size:10px}.recover-fields{flex-wrap:wrap}.recover-fields input{width:100%}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
+  <script type="module">
+const $ = id => document.getElementById(id);
+const maxBytes = 100 * 1024 * 1024;
+const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const storageKey = 'cloudtranscode:last-job:v1';
+const pollInterval = 10000;
+const pollLimit = 15 * 60 * 1000;
+let file = null, job = null, phase = 'idle', busy = false, checkBusy = false, polling = null, pollUntil = 0, version = 0;
+const fmt = bytes => typeof bytes !== 'number' ? '' : bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MiB` : `${(bytes / 1024).toFixed(1)} KiB`;
+const accessCode = () => $('access-code').value.trim();
+function notice(message, type = 'error') { $('notice').textContent = message; $('notice').classList.toggle('info', type === 'info'); $('notice').hidden = !message; }
+function save() { try { if (job) localStorage.setItem(storageKey, JSON.stringify(job)); else localStorage.removeItem(storageKey); } catch {} }
+function setBusy(value) { busy = value; $('start').disabled = value || checkBusy; $('file-input').disabled = value; $('dropzone').setAttribute('aria-disabled', String(value)); $('remove-file').disabled = value; $('forget-job').disabled = value || checkBusy; $('recover-button').disabled = value || checkBusy; $('check-status').disabled = value || checkBusy; }
+function clearPreview() { $('video-preview').pause(); $('video-preview').removeAttribute('src'); $('video-preview').load(); $('output-ready').hidden = true; $('output-empty').hidden = false; }
+function selectFile(candidate) {
+  if (busy) return;
+  notice('');
+  if (!candidate) return;
+  if (!/\.mp4$/i.test(candidate.name) || candidate.size < 1 || candidate.size > maxBytes) { clearFile(); notice('Choose a non-empty MP4 file no larger than 100 MiB.'); return; }
+  file = candidate; $('file-name').textContent = file.name; $('file-size').textContent = fmt(file.size); $('selected-file').hidden = false;
+}
+function clearFile() { file = null; $('file-input').value = ''; $('selected-file').hidden = true; }
+function stopPolling() { if (polling) clearTimeout(polling); polling = null; pollUntil = 0; }
+function setPhase(next, description, percent = null) {
+  phase = next;
+  const bad = next === 'error'; const ready = next === 'completed';
+  const names = { idle: 'Idle', preparing: 'Preparing', uploading: 'Uploading', waiting: 'Queued / processing', completed: 'Completed', error: 'Attention', paused: 'Tracking paused' };
+  $('job-badge').textContent = names[next] || next;
+  $('job-badge').className = `status-badge ${ready ? 'completed' : bad ? 'error' : next === 'idle' ? '' : 'working'}`;
+  $('job-empty').hidden = !!job; $('job-info').hidden = !job;
+  if (!job) return;
+  $('job-id').textContent = job.id; $('job-filename').textContent = job.name || 'Recovered video';
+  $('progress-label').textContent = next === 'uploading' ? 'Uploading to S3' : ready ? 'Output available' : next === 'preparing' ? 'Preparing secure upload' : job.uploaded ? 'Upload complete' : 'Upload not confirmed';
+  $('upload-progress').value = ready || job.uploaded ? 100 : percent ?? 0;
+  $('progress-number').textContent = next === 'uploading' && percent !== null ? `${percent}%` : ready || job.uploaded ? '100%' : '—';
+  $('stage-upload').className = ready || job.uploaded ? 'done' : next === 'uploading' ? 'active' : '';
+  $('stage-wait').className = ready ? 'done' : job.uploaded && !bad ? 'active' : '';
+  $('stage-complete').className = ready ? 'done' : '';
+  $('job-description').textContent = description || '';
+}
+async function callApi(body) {
+  const code = accessCode(); if (!code) throw new Error('Enter the demo access code first.');
+  const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 25000);
+  let response;
+  try { response = await fetch('/api/job', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Demo-Code': code }, body: JSON.stringify(body), signal: controller.signal }); }
+  catch { throw new Error('Could not reach the website API. Check your internet connection and Vercel deployment.'); }
+  finally { clearTimeout(timer); }
+  let data;
+  try { data = await response.json(); } catch { throw new Error('The API is not responding. Deploy the full project (not just the public folder) to Vercel.'); }
+  if (!response.ok) throw new Error(data.error || `API error (${response.status})`);
+  return data;
+}
+function uploadToS3(form, selected, token) {
+  return new Promise((resolve, reject) => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(form.fields)) body.append(key, value);
+    body.append('file', selected); // S3 requires the file as the final form field.
+    const xhr = new XMLHttpRequest(); xhr.open('POST', form.url); xhr.timeout = 10 * 60 * 1000;
+    xhr.upload.onprogress = event => { if (token === version && event.lengthComputable) setPhase('uploading', 'Sending video directly to Amazon S3…', Math.min(100, Math.round(event.loaded / event.total * 100))); };
+    xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`S3 rejected the upload (${xhr.status}). Check the input bucket permissions and CORS.`));
+    xhr.onerror = () => reject(new Error('Upload connection failed. Check S3 CORS and your connection. The upload may not have completed.'));
+    xhr.ontimeout = () => reject(new Error('The upload timed out. Try a smaller video.'));
+    xhr.send(body);
+  });
+}
+function setReady(data, updatePreview = true) {
+  stopPolling(); job.uploaded = true; save(); setPhase('completed', 'Your 720p video is available in the output bucket.');
+  $('output-empty').hidden = true; $('output-ready').hidden = false; $('output-size').textContent = data.size == null ? '720p MP4' : `720p MP4 · ${fmt(data.size)}`;
+  if (updatePreview) { $('video-preview').src = data.previewUrl; $('video-preview').load(); }
+}
+function schedule() {
+  if (polling) clearTimeout(polling);
+  if (Date.now() >= pollUntil) { stopPolling(); setPhase('paused', 'Automatic checks paused after 15 minutes. The AWS job may still be running; use Check status.'); return; }
+  polling = setTimeout(() => checkStatus(true), pollInterval);
+}
+async function checkStatus(automatic = false, refresh = false) {
+  if (!job || busy || checkBusy) return;
+  if (!accessCode()) { if (automatic) stopPolling(); notice('Enter your demo access code to check the job.'); return; }
+  const token = version; const currentId = job.id; checkBusy = true; setBusy(busy); $('refresh-preview').disabled = true; notice('');
+  try {
+    const data = await callApi({ action: 'status', jobId: currentId }); if (token !== version) return;
+    if (data.status === 'completed') setReady(data, refresh || phase !== 'completed' || $('output-ready').hidden);
+    else { clearPreview(); setPhase('waiting', job.uploaded ? 'Upload accepted. SQS / EC2 may be processing it. Waiting for the output file…' : 'No output yet. This job may still be processing, may not have uploaded, or may not exist.'); if (!pollUntil) pollUntil = Date.now() + pollLimit; schedule(); }
+  } catch (err) { if (token === version) { stopPolling(); notice(err.message); if (phase !== 'completed') setPhase('paused', 'Status check paused. Resolve the issue and try again.'); } }
+  finally { checkBusy = false; setBusy(busy); $('refresh-preview').disabled = false; }
+}
+async function start() {
+  if (busy || checkBusy) return;
+  notice('');
+  if (!file) { notice('Choose an MP4 video first.'); return; }
+  if (!accessCode()) { notice('Enter your demo access code.'); $('access-code').focus(); return; }
+  if (job && ['waiting', 'paused', 'error'].includes(phase) && !confirm('Track a new job? Your previous AWS job will not be cancelled. Copy its ID first if you want to recover it.')) return;
+  stopPolling(); version++; const token = version; const selected = file; setBusy(true); clearPreview();
+  $('job-badge').textContent = 'Preparing'; $('job-badge').className = 'status-badge working';
+  let created = false, success = false;
+  try {
+    const result = await callApi({ action: 'upload', name: selected.name, size: selected.size });
+    if (!idPattern.test(result.jobId) || !result.form?.url || !result.form?.fields) throw new Error('Invalid upload response.');
+    job = { id: result.jobId, name: selected.name, size: selected.size, uploaded: false, createdAt: Date.now() }; created = true; save();
+    setPhase('uploading', 'Sending your video directly to S3…', 0);
+    await uploadToS3(result.form, selected, token);
+    job.uploaded = true; save(); success = true; clearFile();
+    setPhase('waiting', 'Upload accepted. Waiting for the processed output…');
+  } catch (err) {
+    notice(err.message);
+    if (created) setPhase('error', 'Upload is not confirmed. Check status or select a file and retry.');
+    else setPhase(job ? phase : 'idle', 'Check status to resume tracking the previous job.');
+  } finally { setBusy(false); }
+  if (success) { pollUntil = Date.now() + pollLimit; await checkStatus(); }
+}
+function recover(id) {
+  if (busy || checkBusy) return; if (!idPattern.test(id)) { notice('Paste a valid job UUID.'); return; }
+  if (!accessCode()) { notice('Enter your demo access code first.'); $('access-code').focus(); return; }
+  stopPolling(); version++; clearPreview(); job = { id, name: 'Recovered video', uploaded: false, createdAt: Date.now() }; save(); setPhase('paused', 'Checking whether the output is available.'); checkStatus();
+}
+$('file-input').addEventListener('change', e => selectFile(e.target.files[0]));
+$('dropzone').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === $('dropzone')) { e.preventDefault(); if (!busy) $('file-input').click(); } });
+for (const name of ['dragenter','dragover']) $('dropzone').addEventListener(name, e => { e.preventDefault(); if (!busy) $('dropzone').classList.add('dragover'); });
+for (const name of ['dragleave','drop']) $('dropzone').addEventListener(name, e => { e.preventDefault(); $('dropzone').classList.remove('dragover'); });
+$('dropzone').addEventListener('drop', e => selectFile(e.dataTransfer.files[0]));
+$('remove-file').addEventListener('click', clearFile);
+$('toggle-code').addEventListener('click', () => { const showing = $('access-code').type === 'text'; $('access-code').type = showing ? 'password' : 'text'; $('toggle-code').setAttribute('aria-label', showing ? 'Show access code' : 'Hide access code'); });
+$('start').addEventListener('click', start);
+$('check-status').addEventListener('click', () => checkStatus());
+$('refresh-preview').addEventListener('click', () => checkStatus(false, true));
+$('recover-button').addEventListener('click', () => recover($('recover-id').value.trim()));
+$('recover-id').addEventListener('keydown', e => { if (e.key === 'Enter') recover(e.target.value.trim()); });
+$('forget-job').addEventListener('click', () => { if (busy || checkBusy || !confirm('Clear the local view? This does not cancel or delete AWS jobs.')) return; stopPolling(); version++; job = null; save(); clearPreview(); setPhase('idle'); notice(''); });
+$('copy-job').addEventListener('click', async () => { if (!job) return; try { await navigator.clipboard.writeText(job.id); $('copy-job').textContent = 'Copied'; setTimeout(() => $('copy-job').textContent = 'Copy ID', 1500); } catch { notice(`Copy your job ID: ${job.id}`, 'info'); } });
+$('video-preview').addEventListener('error', () => { if (!$('output-ready').hidden) notice('Video preview failed or expired. Try Refresh preview, or download the file.', 'info'); });
+$('download').addEventListener('click', async () => { if (!job) return; $('download').disabled = true; try { const data = await callApi({ action: 'download', jobId: job.id, name: job.name }); if (data.status !== 'completed') throw new Error('Output is not available yet.'); window.location.assign(data.url); } catch (err) { notice(err.message); } finally { $('download').disabled = false; } });
+try { const saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); if (saved && idPattern.test(saved.id)) { job = saved; setPhase('paused', 'Saved job recovered. Enter the access code and click Check status.'); } } catch {}
+if (location.protocol === 'file:') notice('For a working API, deploy the full project to Vercel. This local page is only a design preview.', 'info');
+
+</script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M5 18a4 4 0 0 1-.8-7.9A7 7 0 0 1 17.6 8a5 5 0 1 1 .4 10h-3M9 16l3-3 3 3M12 13v8"/></symbol>
+  <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 5 8 8 9 3-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="stack" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 2 3.6 3 8 3s8-1 8-3V6M4 12v6c0 2 3.6 3 8 3s8-1 8-3v-6"/></symbol>
+  <symbol id="queue" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="15" width="18" height="4" rx="1"/></symbol>
+  <symbol id="cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M18 17a7 7 0 0 1-12 1l-2-6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+</svg>
+<header class="topbar"><div class="shell nav">
+  <a href="./" class="brand" aria-label="CloudTranscode home"><span class="logo"><svg><use href="#cloud"/></svg></span><span>Cloud<span class="brand-accent">Transcode</span><small>VIDEO WORKSPACE</small></span></a>
+  <nav aria-label="Main navigation"><a href="#workspace" class="active">Workspace</a><a href="#pipeline">Architecture</a><a href="#guide">How it works</a></nav>
+  <div class="nav-tag"><span class="dot"></span> AWS · Mumbai</div>
+</div></header>
+<main class="shell">
+  <section class="hero">
+    <div><div class="eyebrow"><span class="pill">CLOUD VIDEO LAB</span> <span>01 / WORKSPACE</span></div><h1>Your video.<br><span>Cloud powered.</span></h1><p>Upload an MP4, let our AWS pipeline transcode it into a web-ready 720p video, then preview or download the result.</p></div>
+    <div class="hero-spec"><div class="orb"><svg><use href="#video"/></svg></div><div><span>OUTPUT PROFILE</span><strong>720<span>p</span> <small>HD</small></strong><p>H.264 · AAC · MP4</p></div></div>
+  </section>
+  <div class="workspace" id="workspace">
+    <section class="panel upload-panel" aria-labelledby="upload-title">
+      <div class="panel-top"><div><span class="kicker">01 — SOURCE</span><h2 id="upload-title">Upload your video</h2></div><span class="chip"><svg><use href="#shield"/></svg> Private storage</span></div>
+      <label class="droparea" id="dropzone" for="file-input" tabindex="0">
+        <input id="file-input" type="file" accept="video/mp4,.mp4" class="visually-hidden">
+        <span class="drop-icon"><svg><use href="#upload"/></svg></span>
+        <strong>Drag &amp; drop your MP4 here</strong><span>or <b>browse files</b> on your device</span><small>MP4 only · Maximum 100 MiB · Short clips recommended</small>
+      </label>
+      <div id="selected-file" class="selected" hidden><span class="file-icon"><svg><use href="#video"/></svg></span><div class="file-details"><strong id="file-name"></strong><small id="file-size"></small></div><button type="button" id="remove-file" class="icon-button" aria-label="Remove selected file"><svg><use href="#close"/></svg></button></div>
+      <div class="settings"><div><span>RESOLUTION</span><strong>720p HD</strong></div><div><span>FORMAT</span><strong>MP4 / H.264</strong></div><div><span>MODE</span><strong>Automatic</strong></div></div>
+      <div class="access"><label for="access-code"><svg><use href="#lock"/></svg> Demo access code</label><div class="input-wrap"><input type="password" id="access-code" autocomplete="off" maxlength="512" placeholder="Enter the code from your project owner"><button type="button" class="icon-button" aria-label="Show access code" id="toggle-code"><svg><use href="#eye"/></svg></button></div><small>Protects your AWS credits. The code is not stored in your browser.</small></div>
+      <p id="notice" class="notice" role="alert" hidden></p>
+      <button class="primary" type="button" id="start"><svg><use href="#upload"/></svg> Start transcoding <svg class="right"><use href="#arrow"/></svg></button>
+      <div class="fineprint"><svg><use href="#shield"/></svg> Encrypted HTTPS transfer · Direct S3 upload</div>
+    </section>
+    <aside class="panel pipeline-panel" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="panel-top"><div><span class="kicker">INFRASTRUCTURE</span><h2 id="pipeline-title">The pipeline</h2></div><span class="tiny-label">AWS</span></div>
+      <p class="muted">An event-driven architecture. No upload proxy, no public buckets.</p>
+      <div class="flow"><div class="flow-node"><span class="node-icon green"><svg><use href="#stack"/></svg></span><div><strong>Amazon S3</strong><small>Input · Raw video</small></div><span class="step-label">01</span></div><div class="flow-line"></div><div class="flow-node"><span class="node-icon rose"><svg><use href="#queue"/></svg></span><div><strong>Amazon SQS</strong><small>Event notification · Job queue</small></div><span class="step-label">02</span></div><div class="flow-line"></div><div class="flow-node"><span class="node-icon amber"><svg><use href="#cpu"/></svg></span><div><strong>Amazon EC2</strong><small>Python worker · FFmpeg</small></div><span class="step-label">03</span></div><div class="flow-line"></div><div class="flow-node"><span class="node-icon green"><svg><use href="#stack"/></svg></span><div><strong>Amazon S3</strong><small>Output · 720p video</small></div><span class="step-label">04</span></div></div>
+      <div class="region-card"><span class="region-mark">IN</span><div><strong>Asia Pacific (Mumbai)</strong><small>ap-south-1</small></div></div>
+    </aside>
+    <section class="panel job-panel" aria-labelledby="job-title">
+      <div class="panel-top"><div><span class="kicker">02 — PROCESS</span><h2 id="job-title">Job activity</h2></div><span id="job-badge" class="status-badge">Idle</span></div>
+      <div id="job-empty" class="empty"><span class="file-icon"><svg><use href="#queue"/></svg></span><div><strong>No job selected</strong><p>Your upload and processing updates will appear here.</p></div></div>
+      <div id="job-info" hidden><div class="job-id"><span id="job-filename"></span><button class="ghost small" id="copy-job" title="Copy job ID"><svg><use href="#copy"/></svg> Copy ID</button></div><code id="job-id"></code>
+        <div class="progress-row"><span id="progress-label">Preparing</span><span id="progress-number"></span></div><progress id="upload-progress" max="100" value="0"></progress>
+        <ol class="stages"><li id="stage-upload">Upload</li><li id="stage-wait">Queued / processing</li><li id="stage-complete">Ready</li></ol>
+        <p id="job-description" class="muted" role="status" aria-live="polite"></p><div class="button-row"><button class="ghost" id="check-status"><svg><use href="#refresh"/></svg> Check status</button><button class="ghost" id="forget-job">Clear view</button></div>
+      </div>
+      <details class="recover"><summary>Recover a previous job</summary><div class="recover-fields"><input id="recover-id" type="text" placeholder="Paste a job UUID" autocomplete="off" aria-label="Previous job ID"><button class="ghost" id="recover-button">Find job</button></div><small>Enter the access code above before checking.</small></details>
+    </section>
+    <section class="panel output-panel" aria-labelledby="output-title">
+      <div class="panel-top"><div><span class="kicker">03 — RESULT</span><h2 id="output-title">Your output</h2></div><span class="chip">720p</span></div>
+      <div id="output-empty" class="preview-empty"><svg><use href="#video"/></svg><strong>Ready when you are</strong><span>Processed video will appear here.</span></div>
+      <div id="output-ready" hidden><video id="video-preview" controls playsinline preload="metadata" aria-label="Converted video"></video><div class="output-info"><span id="output-size"></span><button class="ghost small" id="refresh-preview"><svg><use href="#refresh"/></svg> Refresh preview</button></div><button class="primary" id="download"><svg><use href="#download-icon"/></svg> Download video</button><p class="fineprint">Private signed links expire after 10 minutes. Refresh if needed.</p></div>
+    </section>
+  </div>
+  <section class="guide" id="guide"><div><span class="kicker">QUICK GUIDE</span><h2>Three steps to a converted video.</h2></div><div class="guide-grid"><article><span>01</span><h3>Choose</h3><p>Select a short MP4 and enter the demo access code.</p></article><article><span>02</span><h3>Convert</h3><p>S3 sends the job to SQS. EC2 and FFmpeg process it.</p></article><article><span>03</span><h3>Download</h3><p>Preview and download the private 720p output when ready.</p></article></div></section>
+</main>
+<footer class="shell footer"><span>CloudTranscode <b>·</b> Cloud computing project</span><span>Amazon S3 / SQS / EC2 / FFmpeg</span></footer>
+</body></html>

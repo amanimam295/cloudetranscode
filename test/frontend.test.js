@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const jid = 'c07cf24c-931e-4e8e-8e42-730c553cfd22';
+
+function harness() {
+  const elements = new Map();
+  for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) {
+    assert.ok(!elements.has(id), 'duplicate HTML ID: ' + id);
+    elements.set(id, { id, hidden: html.includes('id="' + id + '" hidden'), value: '', textContent: '', disabled: false,
+      type: id === 'access-code' ? 'password' : '', events: {}, classList: { toggle(){},add(){},remove(){} },
+      addEventListener(name, fn) {this.events[name] = fn;},
+      setAttribute(){}, removeAttribute(){}, pause(){}, load(){}, focus(){}, click(){ return this.events.click?.(); }
+    });
+  }
+  const calls = [], persisted = new Map(), assigned = [];
+  let checks = 0;
+  class XHR {
+    upload = {};
+    open(method, url) { assert.equal(method, 'POST'); assert.equal(url, 'https://mock.test/upload'); }
+    send(form) {
+      assert.equal(form.get('key'), 'web/'+jid+'.mp4');
+      assert.equal(form.get('file').name, 'clip.mp4');
+      this.upload.onprogress({lengthComputable:true,loaded:1,total:2});
+      this.status=201; this.onload();
+    }
+  }
+  const context = vm.createContext({
+    document: { getElementById(id) { assert.ok(elements.has(id), 'missing HTML ID '+id); return elements.get(id); }},
+    localStorage: { setItem:(k,v)=>persisted.set(k,v),getItem:k=>persisted.get(k),removeItem:k=>persisted.delete(k) },
+    location:{ protocol:'https:' }, window:{location:{assign:url=>assigned.push(url)}},
+    confirm:()=>true, fetch: async (url, opts) => {
+      assert.equal(url,'/api/job'); assert.equal(opts.headers['X-Demo-Code'],'secret-demo-code-12345');
+      const data = JSON.parse(opts.body); calls.push(data.action);
+      if(data.action==='upload') return {ok:true,json:async()=>({jobId:jid,form:{url:'https://mock.test/upload',fields:{key:'web/'+jid+'.mp4'}}})};
+      if(data.action==='download') return {ok:true,json:async()=>({status:'completed',url:'https://mock.test/download'})};
+      return {ok:true,json:async()=> (++checks===1 ? {status:'waiting'} : {status:'completed',previewUrl:'https://mock.test/preview',size:1024})};
+    },
+    setTimeout:()=>1, clearTimeout:()=>{}, FormData, XMLHttpRequest:XHR, AbortController, navigator:{}, console
+  });
+  vm.runInContext(source,context);
+  return {get:id=>elements.get(id),calls,persisted,assigned};
+}
+
+test('frontend upload validation, mocked S3 transfer, status, preview and download flow', async () => {
+  const { get, calls, persisted, assigned } = harness();
+  await get('start').click();
+  assert.match(get('notice').textContent,/Choose an MP4/);
+  get('file-input').events.change({target:{files:[new File(['abc'],'bad.txt')]}});
+  assert.match(get('notice').textContent,/non-empty MP4/);
+  get('file-input').events.change({target:{files:[new File(['abc'],'clip.mp4',{type:'video/mp4'})]}});
+  assert.equal(get('file-name').textContent,'clip.mp4');
+  get('access-code').value='secret-demo-code-12345';
+  await get('start').click();
+  assert.equal(get('job-badge').textContent,'Queued / processing');
+  assert.equal(get('job-id').textContent,jid);
+  await get('check-status').click();
+  assert.equal(get('job-badge').textContent,'Completed');
+  assert.equal(get('output-ready').hidden,false);
+  assert.equal(get('video-preview').src,'https://mock.test/preview');
+  await get('download').click();
+  assert.deepEqual(assigned,['https://mock.test/download']);
+  assert.deepEqual(calls,['upload','status','status','download']);
+  assert.ok([...persisted.values()].every(v=>!v.includes('secret-demo-code')));
+});
