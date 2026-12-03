@@ -67,3 +67,10 @@ test('frontend upload validation, mocked S3 transfer, status, preview and downlo
   assert.deepEqual(calls,['upload','status','status','download']);
   assert.ok([...persisted.values()].every(v=>!v.includes('secret-demo-code')));
 });
+
+test('serverless architecture is visible and the frontend does not infer a compute state', () => {
+  for (const service of ['Amazon S3', 'Amazon SQS', 'AWS Lambda', 'AWS IAM', 'CloudWatch']) assert.ok(html.includes(service), service);
+  assert.doesNotMatch(html, /Amazon EC2|EC2 and FFmpeg/);
+  assert.doesNotMatch(source, /SQS \/ EC2/);
+  assert.match(html, /progress bar measures upload, not transcoding/);
+});

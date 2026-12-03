@@ -79,7 +79,7 @@ async function checkStatus(automatic = false, refresh = false) {
   try {
     const data = await callApi({ action: 'status', jobId: currentId }); if (token !== version) return;
     if (data.status === 'completed') setReady(data, refresh || phase !== 'completed' || $('output-ready').hidden);
-    else { clearPreview(); setPhase('waiting', job.uploaded ? 'Upload accepted. SQS / EC2 may be processing it. Waiting for the output file…' : 'No output yet. This job may still be processing, may not have uploaded, or may not exist.'); if (!pollUntil) pollUntil = Date.now() + pollLimit; schedule(); }
+    else { clearPreview(); setPhase('waiting', job.uploaded ? 'Upload accepted. Your job may be queued or processing. Waiting for the transcoded S3 output…' : 'No output yet. This job may still be processing, may not have uploaded, or may not exist.'); if (!pollUntil) pollUntil = Date.now() + pollLimit; schedule(); }
   } catch (err) { if (token === version) { stopPolling(); notice(err.message); if (phase !== 'completed') setPhase('paused', 'Status check paused. Resolve the issue and try again.'); } }
   finally { checkBusy = false; setBusy(busy); $('refresh-preview').disabled = false; }
 }
