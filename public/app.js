@@ -5,12 +5,13 @@ const storageKey = 'cloudtranscode:last-job:v1';
 const pollInterval = 10000;
 const pollLimit = 15 * 60 * 1000;
 let file = null, job = null, phase = 'idle', busy = false, checkBusy = false, polling = null, pollUntil = 0, version = 0;
+let outputBytes = null, outputDimensions = null;
 const fmt = bytes => typeof bytes !== 'number' ? '' : bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MiB` : `${(bytes / 1024).toFixed(1)} KiB`;
 const accessCode = () => $('access-code').value.trim();
 function notice(message, type = 'error') { $('notice').textContent = message; $('notice').classList.toggle('info', type === 'info'); $('notice').hidden = !message; }
 function save() { try { if (job) localStorage.setItem(storageKey, JSON.stringify(job)); else localStorage.removeItem(storageKey); } catch {} }
 function setBusy(value) { busy = value; $('start').disabled = value || checkBusy; $('file-input').disabled = value; $('dropzone').setAttribute('aria-disabled', String(value)); $('remove-file').disabled = value; $('forget-job').disabled = value || checkBusy; $('recover-button').disabled = value || checkBusy; $('check-status').disabled = value || checkBusy; }
-function clearPreview() { $('video-preview').pause(); $('video-preview').removeAttribute('src'); $('video-preview').load(); $('output-ready').hidden = true; $('output-empty').hidden = false; }
+function clearPreview() { outputBytes = null; outputDimensions = null; $('output-resolution-chip').textContent = 'Target 720p'; $('output-size').textContent = ''; $('video-preview').pause(); $('video-preview').removeAttribute('src'); $('video-preview').load(); $('output-ready').hidden = true; $('output-empty').hidden = false; }
 function selectFile(candidate) {
   if (busy) return;
   notice('');
@@ -62,10 +63,20 @@ function uploadToS3(form, selected, token) {
     xhr.send(body);
   });
 }
+function renderOutputInfo() {
+  const resolution = outputDimensions ? `${outputDimensions.width} × ${outputDimensions.height}` : 'Reading resolution…';
+  $('output-size').textContent = [`MP4 · ${resolution}`, outputBytes == null ? '' : fmt(outputBytes)].filter(Boolean).join(' · ');
+  $('output-resolution-chip').textContent = outputDimensions ? (outputDimensions.height === 720 ? '720p verified' : `${outputDimensions.height}p`) : 'Target 720p';
+  if (outputDimensions) $('job-description').textContent = outputDimensions.height === 720
+    ? `Output verified: ${resolution} pixels. Your video has been transcoded to 720p.`
+    : `Output resolution is ${resolution} pixels. The target height was 720 pixels.`;
+}
 function setReady(data, updatePreview = true) {
-  stopPolling(); job.uploaded = true; save(); setPhase('completed', 'Your 720p video is available in the output bucket.');
-  $('output-empty').hidden = true; $('output-ready').hidden = false; $('output-size').textContent = data.size == null ? '720p MP4' : `720p MP4 · ${fmt(data.size)}`;
-  if (updatePreview) { $('video-preview').src = data.previewUrl; $('video-preview').load(); }
+  stopPolling(); job.uploaded = true; save(); setPhase('completed', 'Your processed video is available. Checking its resolution…');
+  $('output-empty').hidden = true; $('output-ready').hidden = false;
+  outputBytes = data.size ?? null;
+  if (updatePreview) { outputDimensions = null; $('video-preview').src = data.previewUrl; $('video-preview').load(); }
+  renderOutputInfo();
 }
 function schedule() {
   if (polling) clearTimeout(polling);
@@ -126,7 +137,22 @@ $('recover-button').addEventListener('click', () => recover($('recover-id').valu
 $('recover-id').addEventListener('keydown', e => { if (e.key === 'Enter') recover(e.target.value.trim()); });
 $('forget-job').addEventListener('click', () => { if (busy || checkBusy || !confirm('Clear the local view? This does not cancel or delete AWS jobs.')) return; stopPolling(); version++; job = null; save(); clearPreview(); setPhase('idle'); notice(''); });
 $('copy-job').addEventListener('click', async () => { if (!job) return; try { await navigator.clipboard.writeText(job.id); $('copy-job').textContent = 'Copied'; setTimeout(() => $('copy-job').textContent = 'Copy ID', 1500); } catch { notice(`Copy your job ID: ${job.id}`, 'info'); } });
-$('video-preview').addEventListener('error', () => { if (!$('output-ready').hidden) notice('Video preview failed or expired. Try Refresh preview, or download the file.', 'info'); });
+$('video-preview').addEventListener('loadedmetadata', () => {
+  if ($('output-ready').hidden) return;
+  const preview = $('video-preview');
+  if (preview.videoWidth > 0 && preview.videoHeight > 0) {
+    outputDimensions = { width: preview.videoWidth, height: preview.videoHeight };
+    renderOutputInfo();
+  }
+});
+$('video-preview').addEventListener('error', () => {
+  if (!$('output-ready').hidden) {
+    outputDimensions = null; $('output-resolution-chip').textContent = 'Target 720p';
+    $('output-size').textContent = ['MP4 · Resolution unavailable', outputBytes == null ? '' : fmt(outputBytes)].filter(Boolean).join(' · ');
+    $('job-description').textContent = 'Your processed video is available, but its preview resolution could not be read.';
+    notice('Video preview failed or expired. Try Refresh preview, or download the file.', 'info');
+  }
+});
 $('download').addEventListener('click', async () => { if (!job) return; $('download').disabled = true; try { const data = await callApi({ action: 'download', jobId: job.id, name: job.name }); if (data.status !== 'completed') throw new Error('Output is not available yet.'); window.location.assign(data.url); } catch (err) { notice(err.message); } finally { $('download').disabled = false; } });
 try { const saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); if (saved && idPattern.test(saved.id)) { job = saved; setPhase('paused', 'Saved job recovered. Enter the access code and click Check status.'); } } catch {}
 if (location.protocol === 'file:') notice('For a working API, deploy the full project to Vercel. This local page is only a design preview.', 'info');
