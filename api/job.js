@@ -1,8 +1,8 @@
-import { S3Client, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, ListObjectsV2Command, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { awsCredentialsProvider } from '@vercel/oidc-aws-credentials-provider';
-import { MAX_BYTES, SIGNED_SECONDS, validCode, handleAction } from '../lib/core.js';
+import { SIGNED_SECONDS, validCode, handleAction, uploadFormOptions } from '../lib/core.js';
 
 function storage() {
   const roleArn = process.env.AWS_ROLE_ARN;
@@ -12,18 +12,20 @@ function storage() {
   if (!roleArn || !Bucket || !outputBucket) throw new Error('Missing AWS configuration');
   const s3 = new S3Client({ region, credentials: awsCredentialsProvider({ roleArn }) });
   return {
-    async createUpload(Key) {
+    async createUpload(Key, targetHeight) {
       // Size is enforced by S3 itself, not just the browser. File must be last in FormData.
       return createPresignedPost(s3, {
         Bucket, Key, Expires: SIGNED_SECONDS,
-        Fields: { 'Content-Type': 'video/mp4', success_action_status: '201' },
-        Conditions: [ ['content-length-range', 1, MAX_BYTES], { 'Content-Type': 'video/mp4' }, { success_action_status: '201' } ]
+        ...uploadFormOptions(targetHeight)
       });
     },
     async findOutput(Key) {
       // Exact matching prevents a similar filename from being mistaken for a finished job.
       const listing = await s3.send(new ListObjectsV2Command({ Bucket: outputBucket, Prefix: Key, MaxKeys: 1 }));
-      return listing.Contents?.find(item => item.Key === Key) || null;
+      const item = listing.Contents?.find(item => item.Key === Key);
+      if (!item) return null;
+      const head = await s3.send(new HeadObjectCommand({ Bucket: outputBucket, Key }));
+      return { ...item, Metadata: head.Metadata || {} };
     },
     async signOutput(Key, filename) {
       return getSignedUrl(s3, new GetObjectCommand({

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_BYTES, validCode, validateUpload, validJob, inputKey, outputKey, downloadName, handleAction } from '../lib/core.js';
+import { MAX_BYTES, validCode, validateUpload, validJob, inputKey, outputKey, downloadName, handleAction, uploadFormOptions, SUPPORTED_HEIGHTS } from '../lib/core.js';
 const id = 'c07cf24c-931e-4e8e-8e42-730c553cfd22';
 const out = `processed/web/${id}.mp4`;
 const fakeStorage = {
-  createUpload: async key => ({ url:'https://example.test', fields:{ key } }),
+  createUpload: async (key, height) => ({ url:'https://example.test', fields:{ key, 'x-amz-meta-target-height': String(height) } }),
   findOutput: async key => key === out ? { Key: key, Size: 512 } : null,
   signOutput: async (key, name) => `https://example.test/${key}?filename=${name || ''}`
 };
@@ -52,4 +52,28 @@ test('download signs only existing output', async () => {
   assert.ok(result.data.url.endsWith('my-clip-720p.mp4'));
   const missing = await handleAction({action:'download',jobId:'c07cf24c-931e-4e8e-8e42-730c553cfd33'},fakeStorage);
   assert.equal(missing.data.status,'waiting'); assert.equal(missing.data.url,undefined);
+});
+
+
+test('all supported resolutions are signed into S3 forms; invalid targets rejected', async () => {
+  for (const height of SUPPORTED_HEIGHTS) {
+    const result = await handleAction({action:'upload',name:'a.mp4',size:10,targetHeight:height},fakeStorage,()=>id);
+    assert.equal(result.code,200); assert.equal(result.data.targetHeight,height);
+    assert.equal(result.data.form.fields['x-amz-meta-target-height'],String(height));
+    const options = uploadFormOptions(height);
+    assert.equal(options.Fields['x-amz-meta-target-height'],String(height));
+    assert.ok(options.Conditions.some(c=>c['x-amz-meta-target-height']===String(height)));
+  }
+  for (const height of [0, 2160, 721, '1080', null, {}]) assert.equal((await handleAction({action:'upload',name:'a.mp4',size:10,targetHeight:height},fakeStorage)).code,400);
+  assert.equal((await handleAction({action:'upload',name:'a.mp4',size:10},fakeStorage,()=>id)).data.targetHeight,720);
+});
+test('stored resolution drives status and download file names; legacy defaults to 720p', async ()=>{
+  for (const height of SUPPORTED_HEIGHTS) {
+    const storage={...fakeStorage,findOutput:async()=>({Key:out,Size:512,Metadata:{'target-height':String(height)}})};
+    const status=await handleAction({action:'status',jobId:id},storage);
+    assert.equal(status.data.targetHeight,height);
+    const download=await handleAction({action:'download',jobId:id,name:'clip.mp4'},storage);
+    assert.ok(download.data.url.endsWith('clip-'+height+'p.mp4'));
+  }
+  assert.equal((await handleAction({action:'status',jobId:id},fakeStorage)).data.targetHeight,720);
 });

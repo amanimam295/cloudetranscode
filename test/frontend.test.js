@@ -11,19 +11,20 @@ function harness() {
   const elements = new Map();
   for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) {
     assert.ok(!elements.has(id), 'duplicate HTML ID: ' + id);
-    elements.set(id, { id, hidden: html.includes('id="' + id + '" hidden'), value: '', textContent: '', disabled: false,
+    elements.set(id, { id, hidden: html.includes('id="' + id + '" hidden'), value: id === 'target-height' ? '720' : '', textContent: '', disabled: false,
       type: id === 'access-code' ? 'password' : '', events: {}, classList: { toggle(){},add(){},remove(){} },
       addEventListener(name, fn) {this.events[name] = fn;},
       setAttribute(){}, removeAttribute(){}, pause(){}, load(){}, focus(){}, click(){ return this.events.click?.(); }
     });
   }
   const calls = [], persisted = new Map(), assigned = [];
-  let checks = 0;
+  let checks = 0, target = 720;
   class XHR {
     upload = {};
     open(method, url) { assert.equal(method, 'POST'); assert.equal(url, 'https://mock.test/upload'); }
     send(form) {
       assert.equal(form.get('key'), 'web/'+jid+'.mp4');
+      assert.equal(form.get('x-amz-meta-target-height'),String(target));
       assert.equal(form.get('file').name, 'clip.mp4');
       this.upload.onprogress({lengthComputable:true,loaded:1,total:2});
       this.status=201; this.onload();
@@ -36,9 +37,9 @@ function harness() {
     confirm:()=>true, fetch: async (url, opts) => {
       assert.equal(url,'/api/job'); assert.equal(opts.headers['X-Demo-Code'],'secret-demo-code-12345');
       const data = JSON.parse(opts.body); calls.push(data.action);
-      if(data.action==='upload') return {ok:true,json:async()=>({jobId:jid,form:{url:'https://mock.test/upload',fields:{key:'web/'+jid+'.mp4'}}})};
+      if(data.action==='upload') { target=data.targetHeight; return {ok:true,json:async()=>({jobId:jid,targetHeight:target,form:{url:'https://mock.test/upload',fields:{key:'web/'+jid+'.mp4','x-amz-meta-target-height':String(target)}}})}; }
       if(data.action==='download') return {ok:true,json:async()=>({status:'completed',url:'https://mock.test/download'})};
-      return {ok:true,json:async()=> (++checks===1 ? {status:'waiting'} : {status:'completed',previewUrl:'https://mock.test/preview',size:1024})};
+      return {ok:true,json:async()=> (++checks===1 ? {status:'waiting'} : {status:'completed',previewUrl:'https://mock.test/preview',size:1024,targetHeight:target})};
     },
     setTimeout:()=>1, clearTimeout:()=>{}, FormData, XMLHttpRequest:XHR, AbortController, navigator:{}, console
   });
@@ -86,4 +87,19 @@ test('serverless architecture is visible and the frontend does not infer a compu
   assert.doesNotMatch(html, /Amazon EC2|EC2 and FFmpeg/);
   assert.doesNotMatch(source, /SQS \/ EC2/);
   assert.match(html, /progress bar measures upload, not transcoding/);
+});
+
+
+test('changing selector updates requested job and verifies 1080p output', async ()=>{
+  const {get}=harness();
+  get('target-height').value='1080'; get('target-height').events.change();
+  assert.equal(get('hero-target').textContent,'1080'); assert.equal(get('selected-resolution').textContent,'1080p');
+  get('file-input').events.change({target:{files:[new File(['abc'],'clip.mp4',{type:'video/mp4'})]}});
+  get('access-code').value='secret-demo-code-12345';
+  await get('start').click(); assert.match(get('job-target').textContent,/1080p/);
+  await get('check-status').click(); assert.equal(get('output-resolution-chip').textContent,'Target 1080p');
+  get('video-preview').videoWidth=1920; get('video-preview').videoHeight=1080;
+  get('video-preview').events.loadedmetadata(); assert.equal(get('output-resolution-chip').textContent,'1080p verified');
+  get('target-height').value='360'; get('target-height').events.change(); 
+  assert.equal(get('output-resolution-chip').textContent,'1080p verified');
 });

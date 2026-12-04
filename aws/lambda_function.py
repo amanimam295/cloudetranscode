@@ -10,10 +10,21 @@ s3 = boto3.client("s3")
 INPUT_BUCKET = "video-input-bucket-team-2026"
 OUTPUT_BUCKET = "video-output-bucket-team-2026"
 
-# Higher-fidelity 720p profile for both upscaling and downscaling.
-QUALITY_PROFILE = "enhanced-720p-v1"
-VIDEO_FILTER = "scale=-2:720:flags=lanczos,unsharp=5:5:0.35:5:5:0.0"
+# The signed upload form pins the value to a supported target.
+SUPPORTED_HEIGHTS = {"240", "360", "480", "720", "1080"}
+DEFAULT_HEIGHT = "720"
 VIDEO_CRF = "18"
+
+def target_height(metadata):
+    height = metadata.get("target-height", DEFAULT_HEIGHT)
+    if height not in SUPPORTED_HEIGHTS:
+        raise ValueError("Unsupported target height")
+    return height
+
+def video_filter(height):
+    if height not in SUPPORTED_HEIGHTS:
+        raise ValueError("Unsupported target height")
+    return f"scale=-2:{height}:flags=lanczos,unsharp=5:5:0.35:5:5:0.0"
 
 
 def lambda_handler(event, context):
@@ -36,7 +47,11 @@ def lambda_handler(event, context):
             if not key.lower().endswith(".mp4"):
                 continue
 
-            print("Processing:", key)
+            metadata = s3.head_object(Bucket=bucket, Key=key).get("Metadata", {})
+            height = target_height(metadata)
+            quality_profile = f"enhanced-{height}p-v2"
+            filters = video_filter(height)
+            print("Processing:", key, "target height:", height)
 
             with tempfile.TemporaryDirectory(dir="/tmp") as folder:
 
@@ -52,7 +67,7 @@ def lambda_handler(event, context):
                 if remaining <= 30:
                     raise TimeoutError("Insufficient processing time")
 
-                print("Transcoding video...", QUALITY_PROFILE, "filter:", VIDEO_FILTER, "crf:", VIDEO_CRF)
+                print("Transcoding video...", quality_profile, "filter:", filters, "crf:", VIDEO_CRF)
 
                 subprocess.run([
                     "/opt/bin/ffmpeg",
@@ -64,7 +79,7 @@ def lambda_handler(event, context):
                     "-i", input_file,
                     "-map", "0:v:0",
                     "-map", "0:a:0?",
-                    "-vf", VIDEO_FILTER,
+                    "-vf", filters,
                     "-c:v", "libx264",
                     "-preset", "veryfast",
                     "-crf", VIDEO_CRF,
@@ -86,8 +101,8 @@ def lambda_handler(event, context):
                     ExtraArgs={
                         "ContentType": "video/mp4",
                         "Metadata": {
-                            "quality-profile": QUALITY_PROFILE,
-                            "target-height": "720",
+                            "quality-profile": quality_profile,
+                            "target-height": height,
                             "scaler": "lanczos",
                             "crf": VIDEO_CRF,
                         },

@@ -1,5 +1,11 @@
 const $ = id => document.getElementById(id);
 const maxBytes = 100 * 1024 * 1024;
+const supportedHeights = [240, 360, 480, 720, 1080];
+const validHeight = height => supportedHeights.includes(height);
+const selectedHeight = () => validHeight(Number($('target-height').value)) ? Number($('target-height').value) : 720;
+const jobHeight = () => validHeight(job?.targetHeight) ? job.targetHeight : null;
+const targetLabel = () => jobHeight() ? `Target ${jobHeight()}p` : job ? 'Checking target' : `Target ${selectedHeight()}p`;
+function showSelectedHeight() { $('hero-target').textContent = String(selectedHeight()); $('selected-resolution').textContent = `${selectedHeight()}p`; if (!job) $('output-resolution-chip').textContent = targetLabel(); }
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const storageKey = 'cloudtranscode:last-job:v1';
 const pollInterval = 10000;
@@ -10,8 +16,8 @@ const fmt = bytes => typeof bytes !== 'number' ? '' : bytes >= 1024 * 1024 ? `${
 const accessCode = () => $('access-code').value.trim();
 function notice(message, type = 'error') { $('notice').textContent = message; $('notice').classList.toggle('info', type === 'info'); $('notice').hidden = !message; }
 function save() { try { if (job) localStorage.setItem(storageKey, JSON.stringify(job)); else localStorage.removeItem(storageKey); } catch {} }
-function setBusy(value) { busy = value; $('start').disabled = value || checkBusy; $('file-input').disabled = value; $('dropzone').setAttribute('aria-disabled', String(value)); $('remove-file').disabled = value; $('forget-job').disabled = value || checkBusy; $('recover-button').disabled = value || checkBusy; $('check-status').disabled = value || checkBusy; }
-function clearPreview() { outputBytes = null; outputDimensions = null; $('output-resolution-chip').textContent = 'Target 720p'; $('output-size').textContent = ''; $('video-preview').pause(); $('video-preview').removeAttribute('src'); $('video-preview').load(); $('output-ready').hidden = true; $('output-empty').hidden = false; }
+function setBusy(value) { busy = value; $('start').disabled = value || checkBusy; $('file-input').disabled = value; $('target-height').disabled = value || checkBusy; $('dropzone').setAttribute('aria-disabled', String(value)); $('remove-file').disabled = value; $('forget-job').disabled = value || checkBusy; $('recover-button').disabled = value || checkBusy; $('check-status').disabled = value || checkBusy; }
+function clearPreview() { outputBytes = null; outputDimensions = null; $('output-resolution-chip').textContent = targetLabel(); $('output-size').textContent = ''; $('video-preview').pause(); $('video-preview').removeAttribute('src'); $('video-preview').load(); $('output-ready').hidden = true; $('output-empty').hidden = false; }
 function selectFile(candidate) {
   if (busy) return;
   notice('');
@@ -29,7 +35,7 @@ function setPhase(next, description, percent = null) {
   $('job-badge').className = `status-badge ${ready ? 'completed' : bad ? 'error' : next === 'idle' ? '' : 'working'}`;
   $('job-empty').hidden = !!job; $('job-info').hidden = !job;
   if (!job) return;
-  $('job-id').textContent = job.id; $('job-filename').textContent = job.name || 'Recovered video';
+  $('job-id').textContent = job.id; $('job-filename').textContent = job.name || 'Recovered video'; $('job-target').textContent = jobHeight() ? `Requested resolution: ${jobHeight()}p` : 'Requested resolution: checking…'; if (!outputDimensions) $('output-resolution-chip').textContent = targetLabel();
   $('progress-label').textContent = next === 'uploading' ? 'Uploading to S3' : ready ? 'Output available' : next === 'preparing' ? 'Preparing secure upload' : job.uploaded ? 'Upload complete' : 'Upload not confirmed';
   $('upload-progress').value = ready || job.uploaded ? 100 : percent ?? 0;
   $('progress-number').textContent = next === 'uploading' && percent !== null ? `${percent}%` : ready || job.uploaded ? '100%' : '—';
@@ -66,13 +72,14 @@ function uploadToS3(form, selected, token) {
 function renderOutputInfo() {
   const resolution = outputDimensions ? `${outputDimensions.width} × ${outputDimensions.height}` : 'Reading resolution…';
   $('output-size').textContent = [`MP4 · ${resolution}`, outputBytes == null ? '' : fmt(outputBytes)].filter(Boolean).join(' · ');
-  $('output-resolution-chip').textContent = outputDimensions ? (outputDimensions.height === 720 ? '720p verified' : `${outputDimensions.height}p`) : 'Target 720p';
-  if (outputDimensions) $('job-description').textContent = outputDimensions.height === 720
-    ? `Output verified: ${resolution} pixels. Your video has been transcoded to 720p.`
-    : `Output resolution is ${resolution} pixels. The target height was 720 pixels.`;
+  const target = jobHeight();
+  $('output-resolution-chip').textContent = outputDimensions ? (target && outputDimensions.height === target ? `${target}p verified` : `${outputDimensions.height}p`) : targetLabel();
+  if (outputDimensions) $('job-description').textContent = target && outputDimensions.height === target
+    ? `Output verified: ${resolution} pixels. Your video has been transcoded to ${target}p.`
+    : target ? `Output resolution is ${resolution} pixels. The target height was ${target} pixels.` : `Output resolution: ${resolution} pixels.`;
 }
 function setReady(data, updatePreview = true) {
-  stopPolling(); job.uploaded = true; save(); setPhase('completed', 'Your processed video is available. Checking its resolution…');
+  stopPolling(); job.uploaded = true; job.targetHeight = validHeight(data.targetHeight) ? data.targetHeight : (jobHeight() || 720); save(); setPhase('completed', 'Your processed video is available. Checking its resolution…');
   $('output-empty').hidden = true; $('output-ready').hidden = false;
   outputBytes = data.size ?? null;
   if (updatePreview) { outputDimensions = null; $('video-preview').src = data.previewUrl; $('video-preview').load(); }
@@ -100,17 +107,17 @@ async function start() {
   if (!file) { notice('Choose an MP4 video first.'); return; }
   if (!accessCode()) { notice('Enter your demo access code.'); $('access-code').focus(); return; }
   if (job && ['waiting', 'paused', 'error'].includes(phase) && !confirm('Track a new job? Your previous AWS job will not be cancelled. Copy its ID first if you want to recover it.')) return;
-  stopPolling(); version++; const token = version; const selected = file; setBusy(true); clearPreview();
+  stopPolling(); version++; const token = version; const selected = file; const targetHeight = selectedHeight(); setBusy(true); clearPreview();
   $('job-badge').textContent = 'Preparing'; $('job-badge').className = 'status-badge working';
   let created = false, success = false;
   try {
-    const result = await callApi({ action: 'upload', name: selected.name, size: selected.size });
+    const result = await callApi({ action: 'upload', name: selected.name, size: selected.size, targetHeight });
     if (!idPattern.test(result.jobId) || !result.form?.url || !result.form?.fields) throw new Error('Invalid upload response.');
-    job = { id: result.jobId, name: selected.name, size: selected.size, uploaded: false, createdAt: Date.now() }; created = true; save();
+    job = { id: result.jobId, name: selected.name, size: selected.size, targetHeight: validHeight(result.targetHeight) ? result.targetHeight : targetHeight, uploaded: false, createdAt: Date.now() }; created = true; save();
     setPhase('uploading', 'Sending your video directly to S3…', 0);
     await uploadToS3(result.form, selected, token);
     job.uploaded = true; save(); success = true; clearFile();
-    setPhase('waiting', 'Upload accepted. Waiting for the processed output…');
+    setPhase('waiting', `Upload accepted. Waiting for the ${jobHeight()}p output…`);
   } catch (err) {
     notice(err.message);
     if (created) setPhase('error', 'Upload is not confirmed. Check status or select a file and retry.');
@@ -123,6 +130,8 @@ function recover(id) {
   if (!accessCode()) { notice('Enter your demo access code first.'); $('access-code').focus(); return; }
   stopPolling(); version++; clearPreview(); job = { id, name: 'Recovered video', uploaded: false, createdAt: Date.now() }; save(); setPhase('paused', 'Checking whether the output is available.'); checkStatus();
 }
+$('target-height').addEventListener('change', showSelectedHeight);
+showSelectedHeight();
 $('file-input').addEventListener('change', e => selectFile(e.target.files[0]));
 $('dropzone').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === $('dropzone')) { e.preventDefault(); if (!busy) $('file-input').click(); } });
 for (const name of ['dragenter','dragover']) $('dropzone').addEventListener(name, e => { e.preventDefault(); if (!busy) $('dropzone').classList.add('dragover'); });
@@ -147,7 +156,7 @@ $('video-preview').addEventListener('loadedmetadata', () => {
 });
 $('video-preview').addEventListener('error', () => {
   if (!$('output-ready').hidden) {
-    outputDimensions = null; $('output-resolution-chip').textContent = 'Target 720p';
+    outputDimensions = null; $('output-resolution-chip').textContent = targetLabel();
     $('output-size').textContent = ['MP4 · Resolution unavailable', outputBytes == null ? '' : fmt(outputBytes)].filter(Boolean).join(' · ');
     $('job-description').textContent = 'Your processed video is available, but its preview resolution could not be read.';
     notice('Video preview failed or expired. Try Refresh preview, or download the file.', 'info');
