@@ -36,8 +36,8 @@
 </div></header>
 <main class="shell">
   <section class="hero">
-    <div><div class="eyebrow"><span class="pill">SERVERLESS VIDEO LAB</span> <span>01 / WORKSPACE</span></div><h1>Your video.<br><span>Convert on demand.</span></h1><p>Upload a short MP4 directly to Amazon S3, then track your job and retrieve a web-ready 720p video. The serverless design uses SQS-triggered AWS Lambda and FFmpeg.</p></div>
-    <div class="hero-spec"><div class="orb"><svg><use href="#video"/></svg></div><div><span>OUTPUT PROFILE</span><strong>720<span>p</span> <small>HD</small></strong><p>H.264 · AAC · MP4</p></div></div>
+    <div><div class="eyebrow"><span class="pill">SERVERLESS VIDEO LAB</span> <span>01 / WORKSPACE</span></div><h1>Your video.<br><span>Convert on demand.</span></h1><p>Upload a short MP4 to Amazon S3 and retrieve an enhanced 720p video. New uploads use high-quality Lanczos resizing, gentle sharpening and higher-fidelity H.264 encoding with AWS Lambda and FFmpeg.</p></div>
+    <div class="hero-spec"><div class="orb"><svg><use href="#video"/></svg></div><div><span>ENHANCED OUTPUT PROFILE</span><strong>720<span>p</span> <small>HD</small></strong><p>H.264 · AAC · MP4 · CRF 18</p></div></div>
   </section>
   <div class="workspace" id="workspace">
     <section class="panel upload-panel" aria-labelledby="upload-title">
@@ -48,7 +48,7 @@
         <strong>Drag &amp; drop your MP4 here</strong><span>or <b>browse files</b> on your device</span><small>MP4 only · Maximum 100 MiB · Short clips recommended</small>
       </label>
       <div id="selected-file" class="selected" hidden><span class="file-icon"><svg><use href="#video"/></svg></span><div class="file-details"><strong id="file-name"></strong><small id="file-size"></small></div><button type="button" id="remove-file" class="icon-button" aria-label="Remove selected file"><svg><use href="#close"/></svg></button></div>
-      <div class="settings"><div><span>RESOLUTION</span><strong>720p HD</strong></div><div><span>FORMAT</span><strong>MP4 / H.264</strong></div><div><span>MODE</span><strong>Event-driven</strong></div></div>
+      <div class="settings"><div><span>RESOLUTION</span><strong>720p HD</strong></div><div><span>FORMAT</span><strong>MP4 / H.264</strong></div><div><span>ENHANCEMENT</span><strong>Lanczos + sharpen</strong></div></div>
       <div class="access"><label for="access-code"><svg><use href="#lock"/></svg> Demo access code</label><div class="input-wrap"><input type="password" id="access-code" autocomplete="off" maxlength="512" placeholder="Enter the code from your project owner"><button type="button" class="icon-button" aria-label="Show access code" id="toggle-code"><svg><use href="#eye"/></svg></button></div><small>Protects your AWS credits. The code is not stored in your browser.</small></div>
       <p id="notice" class="notice" role="alert" hidden></p>
       <button class="primary" type="button" id="start"><svg><use href="#upload"/></svg> Start transcoding <svg class="right"><use href="#arrow"/></svg></button>
@@ -74,10 +74,10 @@
     <section class="panel output-panel" aria-labelledby="output-title">
       <div class="panel-top"><div><span class="kicker">03 — RESULT</span><h2 id="output-title">Your output</h2></div><span class="chip" id="output-resolution-chip">Target 720p</span></div>
       <div id="output-empty" class="preview-empty"><svg><use href="#video"/></svg><strong>Ready when you are</strong><span>Processed video will appear here.</span></div>
-      <div id="output-ready" hidden><video id="video-preview" controls playsinline preload="metadata" aria-label="Converted video"></video><div class="output-info"><span id="output-size"></span><button class="ghost small" id="refresh-preview"><svg><use href="#refresh"/></svg> Refresh preview</button></div><button class="primary" id="download"><svg><use href="#download-icon"/></svg> Download video</button><p class="fineprint">The preview reports its actual video dimensions. Upscaling a lower-resolution source does not restore missing detail. Private signed links expire after 10 minutes. Refresh if needed.</p></div>
+      <div id="output-ready" hidden><video id="video-preview" controls playsinline preload="metadata" aria-label="Converted video"></video><div class="output-info"><span id="output-size"></span><button class="ghost small" id="refresh-preview"><svg><use href="#refresh"/></svg> Refresh preview</button></div><button class="primary" id="download"><svg><use href="#download-icon"/></svg> Download video</button><p class="fineprint">The preview reports actual video dimensions. Enhanced processing applies to new uploads. Upscaling improves presentation but cannot restore missing source detail. Private signed links expire after 10 minutes. Refresh if needed.</p></div>
     </section>
   </div>
-  <section class="guide" id="guide"><div><span class="kicker">QUICK GUIDE</span><h2>Three steps to a converted video.</h2></div><div class="guide-grid"><article><span>01</span><h3>Choose</h3><p>Select a short MP4 and enter the demo access code.</p></article><article><span>02</span><h3>Convert</h3><p>S3 sends a job to SQS, which invokes the Lambda function and its FFmpeg layer.</p></article><article><span>03</span><h3>Download</h3><p>Preview and download the private 720p output when ready.</p></article></div></section>
+  <section class="guide" id="guide"><div><span class="kicker">QUICK GUIDE</span><h2>Three steps to a converted video.</h2></div><div class="guide-grid"><article><span>01</span><h3>Choose</h3><p>Select a short MP4 and enter the demo access code.</p></article><article><span>02</span><h3>Convert</h3><p>S3 sends a job to SQS. Lambda upscales smaller videos or downscales larger ones to 720p using FFmpeg.</p></article><article><span>03</span><h3>Download</h3><p>Preview and download the private 720p output when ready.</p></article></div></section>
 </main>
 <footer class="shell footer"><span>CloudTranscode <b>·</b> Serverless video transcoder project</span><span>S3 · SQS · Lambda · IAM · CloudWatch · FFmpeg</span></footer>
 </body></html>
