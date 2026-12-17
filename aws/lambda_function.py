@@ -7,8 +7,8 @@ from urllib.parse import unquote_plus
 
 s3 = boto3.client("s3")
 
-INPUT_BUCKET = "video-input-bucket-team-2026"
-OUTPUT_BUCKET = "video-output-bucket-team-2026"
+INPUT_BUCKET = os.environ["INPUT_BUCKET"]
+OUTPUT_BUCKET = os.environ["OUTPUT_BUCKET"]
 
 # The signed upload form pins the value to a supported target.
 SUPPORTED_HEIGHTS = {"240", "360", "480", "720", "1080"}

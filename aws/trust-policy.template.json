@@ -4,7 +4,7 @@
     {
       "Effect": "Allow",
       "Principal": {
-        "Federated": "arn:aws:iam::464868388183:oidc-provider/oidc.vercel.com/YOUR_TEAM_SLUG"
+        "Federated": "arn:aws:iam::ACCOUNT_ID:oidc-provider/oidc.vercel.com/YOUR_TEAM_SLUG"
       },
       "Action": "sts:AssumeRoleWithWebIdentity",
       "Condition": {
